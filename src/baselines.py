@@ -13,11 +13,6 @@ def angle_grid(half_fov, step=STEP):
                           dtype=torch.float64)
 
 
-def bartlett_spectrum(y, theta_deg):
-    A = steering_vector(y.shape[1], theta_deg.double())
-    return (y.to(torch.complex128) @ A.conj()).abs() ** 2 / y.shape[1]
-
-
 # ML, 2 sources
 def _pair_energy(b1, b2, g, M):
     return (M * (b1.abs() ** 2 + b2.abs() ** 2) - 2 * (b1.conj() * g * b2).real) / (M ** 2 - g.abs() ** 2).clamp_min(1e-6)

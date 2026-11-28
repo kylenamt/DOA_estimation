@@ -5,7 +5,9 @@ import torch
 SCENARIOS = {
     "A": dict(half_fov=25.0, amp_range=(0.5, 1.5)),  # FOV 50°, |s| ~ U[0.5, 1.5]
     "B": dict(half_fov=10.0, amp_range=(1.0, 1.0)),  # FOV 20°, |s| = 1
+    "W": dict(half_fov=60.0, amp_range=(0.5, 1.5)),  # FOV 120°, |s| ~ U[0.5, 1.5]
 }
+TRAIN = SCENARIOS["A"]  # one training setting for every model, scenarios only choose the test set
 
 IMPAIRMENTS = {"medium": (5.0, 30.0), "high": (10.0, 20.0)}  # (sigma_theta [deg], Gamma [dB])
 
@@ -47,9 +49,10 @@ def generate_snapshot_dataset(nof_snapshots, nof_signals, m_elems, SNRs, fov_sta
         s = generate_K_source_signals(K, nof_snapshots, gamma, rng, amp_range)
         doa = fov_start + (fov_end - fov_start) * torch.rand(len(gamma), K, generator=rng, device="cuda")
         y = compute_snapshot(s, doa, nof_snapshots, m_elems, rng).flatten(1)
+        doa = doa.sort(1).values
         xs.append(torch.cat([y.real, y.imag], 1))
         ks.append(torch.full((len(gamma),), K - 1, device="cuda"))
-        ds.append(torch.nn.functional.pad(doa.sort(1).values, (0, 4 - K)))
+        ds.append(torch.nn.functional.pad(doa, (0, 4 - K)))
 
     return torch.cat(xs), torch.cat(ks), torch.cat(ds)
 

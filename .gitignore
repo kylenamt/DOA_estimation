@@ -226,3 +226,6 @@ projectwork_grading.pdf
 *.pt
 # Training logs
 logs/
+
+models/
+results/
